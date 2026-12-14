@@ -1,0 +1,112 @@
+
+{
+  "common": {
+    "home": "Home",
+    "about": "About Us",
+    "services": "Our Services",
+    "destinations": "Study Destinations",
+    "contact": "Contact",
+    "consultation": "Get Consultation",
+    "learnMore": "Learn More",
+    "exploreMore": "Explore More"
+  },
+  "brand": {
+    "name": "ZK EDUCATIONAL COMPLEX",
+    "tagline": "EDUCATION · OPPORTUNITIES · FUTURE"
+  },
+  "hero": {
+    "label": "YOUR JOURNEY. YOUR FUTURE.",
+    "title": "Discover a World of",
+    "titleHighlight": "Educational",
+    "titleAccent": "Opportunities.",
+    "description": "Your ambitions deserve a global perspective. Explore international educational pathways and take your next step with ZK Educational Complex.",
+    "primaryAction": "Explore Our Services",
+    "secondaryAction": "Discover ZK",
+    "trustMessage": "Education guidance for a world of possibilities.",
+    "imageTitle": "Think Beyond Borders.",
+    "imageSubtitle": "Explore. Learn. Achieve.",
+    "imageLabel": "YOUR FUTURE STARTS HERE",
+    "floatingTitle": "Global Opportunities",
+    "floatingDescription": "Explore your academic future"
+  },
+  "about": {
+    "label": "WELCOME TO ZK EDUCATIONAL COMPLEX",
+    "title": "Building Pathways to",
+    "titleHighlight": "a Brighter Future.",
+    "description": "We believe education opens doors to new possibilities. Our mission is to help students explore academic opportunities, understand their options and make informed decisions about their future.",
+    "action": "Get to Know Us"
+  },
+  "services": {
+    "label": "WHAT WE DO",
+    "title": "Our Educational Services",
+    "description": "Guidance and support to help you navigate your educational journey.",
+    "items": {
+      "studyAbroad": {
+        "title": "Study Abroad Guidance",
+        "description": "Explore international study destinations and discover educational pathways that match your academic ambitions."
+      },
+      "admissions": {
+        "title": "University Admissions",
+        "description": "Get guidance with university selection, admission requirements and preparing your application."
+      },
+      "scholarships": {
+        "title": "Scholarship Assistance",
+        "description": "Explore scholarship opportunities and receive guidance on preparing your scholarship applications."
+      },
+      "consulting": {
+        "title": "Educational Consulting",
+        "description": "Make informed academic decisions with guidance tailored to your educational goals."
+      }
+    }
+  },
+  "destinations": {
+    "label": "EXPLORE THE WORLD",
+    "title": "Where Could Your Education Take You?",
+    "description": "Discover destinations and explore possible international academic pathways.",
+    "cardLabel": "STUDY DESTINATION",
+    "note": "Destination listings are illustrative. University partnerships, admissions and scholarship availability will be verified before publication."
+  },
+  "process": {
+    "label": "HOW WE WORK",
+    "title": "Your Journey, Step by Step.",
+    "description": "A clear process to help you explore your next educational opportunity.",
+    "steps": {
+      "shareGoals": {
+        "title": "Share Your Goals",
+        "description": "Tell us about your education, interests and ambitions."
+      },
+      "explore": {
+        "title": "Explore Opportunities",
+        "description": "Discover suitable universities, programs and destinations."
+      },
+      "prepare": {
+        "title": "Prepare Your Application",
+        "description": "Organize your documents and application requirements."
+      },
+      "progress": {
+        "title": "Move Forward",
+        "description": "Receive guidance as you progress through your application."
+      }
+    }
+  },
+  "cta": {
+    "label": "TAKE THE FIRST STEP",
+    "title": "Your Future Has",
+    "titleHighlight": "No Borders.",
+    "description": "Start exploring your educational opportunities with ZK Educational Complex.",
+    "action": "Explore Our Services"
+  },
+  "footer": {
+    "description": "Inspiring students to explore opportunities and pursue their educational ambitions.",
+    "explore": "Explore",
+    "studentResources": "Student Resources",
+    "contact": "Contact",
+    "admissions": "Admissions Guidance",
+    "universities": "Universities",
+    "scholarships": "Scholarships",
+    "consultation": "Consultation",
+    "contactPlaceholder": "Contact details will be published here.",
+    "sendEnquiry": "Send an Enquiry",
+    "copyright": "All rights reserved."
+  }
+}
