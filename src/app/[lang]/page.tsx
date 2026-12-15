@@ -1,360 +1,250 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-const services = [
-  {
-    number: "01",
-    title: "Study Abroad Guidance",
-    description:
-      "Explore international study destinations and discover educational pathways that match your academic ambitions.",
-    icon: "✈",
-  },
-  {
-    number: "02",
-    title: "University Admissions",
-    description:
-      "Get guidance with university selection, admission requirements and preparing your application.",
-    icon: "⌂",
-  },
-  {
-    number: "03",
-    title: "Scholarship Assistance",
-    description:
-      "Explore scholarship opportunities and receive guidance on preparing your scholarship applications.",
-    icon: "✦",
-  },
-  {
-    number: "04",
-    title: "Educational Consulting",
-    description:
-      "Make informed academic decisions with guidance tailored to your educational goals.",
-    icon: "◎",
-  },
-];
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
-const destinations = [
-  {
-    name: "Turkey",
-    detail: "Explore universities and academic programs.",
-    code: "TR",
-  },
-  {
-    name: "Germany",
-    detail: "Discover international study opportunities.",
-    code: "DE",
-  },
-  {
-    name: "Malaysia",
-    detail: "Explore diverse educational pathways.",
-    code: "MY",
-  },
-  {
-    name: "United Kingdom",
-    detail: "Discover higher education opportunities.",
-    code: "UK",
-  },
-];
+import { EnquiryForm } from "@/components/sections/enquiry-form";
+import { getContactDetails, getDestinations, getDictionary, getServices } from "@/lib/i18n/dictionaries";
+import { isLocale, localeNames, locales } from "@/lib/i18n/config";
 
-const steps = [
-  {
-    number: "01",
-    title: "Share Your Goals",
-    description: "Tell us about your education, interests and ambitions.",
-  },
-  {
-    number: "02",
-    title: "Explore Opportunities",
-    description: "Discover suitable universities, programs and destinations.",
-  },
-  {
-    number: "03",
-    title: "Prepare Your Application",
-    description: "Organize your documents and application requirements.",
-  },
-  {
-    number: "04",
-    title: "Move Forward",
-    description: "Receive guidance as you progress through your application.",
-  },
-];
+const serviceIcons: Record<string, string> = {
+  "study-abroad": "✈",
+  admissions: "⌂",
+  scholarships: "✦",
+  consulting: "◎",
+};
 
-export default function Home() {
+const processSteps = ["shareGoals", "explore", "prepare", "progress"] as const;
+
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const locale = lang;
+  const t = await getDictionary(locale);
+  const [services, destinations, contact] = await Promise.all([
+    getServices(locale, t),
+    getDestinations(locale, t),
+    getContactDetails(locale),
+  ]);
+
   return (
     <main>
-      {/* HEADER */}
       <header className="site-header">
-        <a href="#" className="brand" aria-label="ZK home">
+        <a href="#" className="brand" aria-label={`${t.brand.name} ${t.common.home}`}>
           <span className="brand-logo">ZK</span>
           <span className="brand-copy">
-            <strong>ZK EDUCATIONAL COMPLEX</strong>
-            <small>EDUCATION · OPPORTUNITIES · FUTURE</small>
+            <strong>{t.brand.name}</strong>
+            <small>{t.brand.tagline}</small>
           </span>
         </a>
 
-        <nav className="navigation">
-          <a href="#">Home</a>
-          <a href="#about">About Us</a>
-          <a href="#services">Our Services</a>
-          <a href="#destinations">Study Destinations</a>
-          <a href="#contact">Contact</a>
+        <nav className="navigation" aria-label={t.common.home}>
+          <a href="#">{t.common.home}</a>
+          <a href="#about">{t.common.about}</a>
+          <a href="#services">{t.common.services}</a>
+          <a href="#destinations">{t.common.destinations}</a>
+          <Link href={`/${locale}/portal/login`}>{t.common.studentPortal}</Link>
+          <a href="#contact">{t.common.contact}</a>
         </nav>
 
-        <a href="#contact" className="nav-button">
-          Get Consultation <span>↗</span>
-        </a>
+        <details className="mobile-navigation">
+          <summary aria-label={t.common.menu}><span aria-hidden="true">☰</span><span>{t.common.menu}</span></summary>
+          <nav className="mobile-navigation-panel" aria-label={t.common.home}>
+            <a href="#">{t.common.home}</a>
+            <a href="#about">{t.common.about}</a>
+            <a href="#services">{t.common.services}</a>
+            <a href="#destinations">{t.common.destinations}</a>
+            <a href={`/${locale}/portal/login`}>{t.common.studentPortal}</a>
+            <a href="#contact">{t.common.contact}</a>
+          </nav>
+        </details>
+
+        <div className="header-actions">
+          <nav className="language-switcher" aria-label={t.common.language}>
+            {locales.map((language) => (
+              <Link
+                key={language}
+                href={`/${language}`}
+                lang={language}
+                aria-current={language === locale ? "page" : undefined}
+              >
+                {localeNames[language]}
+              </Link>
+            ))}
+          </nav>
+          <a href="#contact" className="nav-button">
+            {t.common.consultation} <span>↗</span>
+          </a>
+        </div>
       </header>
 
-      {/* HERO */}
       <section className="hero">
         <div className="hero-content">
-          <div className="hero-label">
-            <span className="gold-dot" />
-            YOUR JOURNEY. YOUR FUTURE.
-          </div>
-
+          <div className="hero-label"><span className="gold-dot" />{t.hero.label}</div>
           <h1>
-            Discover a World of
-            <span> Educational</span>
-            <span className="gold-text"> Opportunities.</span>
+            {t.hero.title}
+            <span>{t.hero.titleHighlight}</span>
+            <span className="gold-text">{t.hero.titleAccent}</span>
           </h1>
-
-          <p className="hero-description">
-            Your ambitions deserve a global perspective.
-            Explore international educational pathways
-            and take your next step with ZK Educational Complex.
-          </p>
-
+          <p className="hero-description">{t.hero.description}</p>
           <div className="hero-buttons">
-            <a href="#services" className="primary-button">
-              Explore Our Services <span>→</span>
-            </a>
-
-            <a href="#about" className="outline-button">
-              Discover ZK
-            </a>
+            <a href="#services" className="primary-button">{t.hero.primaryAction} <span>→</span></a>
+            <a href="#about" className="outline-button">{t.hero.secondaryAction}</a>
           </div>
-
-          <div className="hero-trust">
-            <span>✦</span>
-            Education guidance for a world of possibilities.
-          </div>
+          <div className="hero-trust"><span>✦</span>{t.hero.trustMessage}</div>
         </div>
 
         <div className="hero-image-area">
           <div className="hero-image">
             <div className="image-overlay" />
             <div className="image-caption">
-              <span>YOUR FUTURE STARTS HERE</span>
-              <h2>Think Beyond Borders.</h2>
-              <p>Explore. Learn. Achieve.</p>
+              <span>{t.hero.imageLabel}</span>
+              <h2>{t.hero.imageTitle}</h2>
+              <p>{t.hero.imageSubtitle}</p>
             </div>
           </div>
-
           <div className="floating-card">
             <span className="floating-icon">✦</span>
-            <div>
-              <strong>Global Opportunities</strong>
-              <small>Explore your academic future</small>
-            </div>
+            <div><strong>{t.hero.floatingTitle}</strong><small>{t.hero.floatingDescription}</small></div>
           </div>
         </div>
       </section>
 
-      {/* INTRODUCTION */}
       <section className="intro-section" id="about">
         <div className="intro-heading">
-          <span className="section-label">WELCOME TO ZK EDUCATIONAL COMPLEX</span>
-          <h2>
-            Building Pathways to
-            <span> a Brighter Future.</span>
-          </h2>
+          <span className="section-label">{t.about.label}</span>
+          <h2>{t.about.title}<span>{t.about.titleHighlight}</span></h2>
         </div>
-
         <div className="intro-content">
-          <p>
-            We believe education opens doors to new possibilities.
-            Our mission is to help students explore academic
-            opportunities, understand their options and make
-            informed decisions about their future.
-          </p>
-          <a href="#contact" className="text-link">
-            Get to Know Us <span>→</span>
-          </a>
+          <p>{t.about.description}</p>
+          <a href="#contact" className="text-link">{t.about.action} <span>→</span></a>
         </div>
       </section>
 
-      {/* SERVICES */}
       <section className="services-section" id="services">
         <div className="section-top">
           <div>
-            <span className="section-label">WHAT WE DO</span>
-            <h2>Our Educational Services</h2>
-            <p>
-              Guidance and support to help you navigate your
-              educational journey.
-            </p>
+            <span className="section-label">{t.services.label}</span>
+            <h2>{t.services.title}</h2>
+            <p>{t.services.description}</p>
           </div>
-
-          <a href="#contact" className="text-link">
-            Explore More <span>→</span>
-          </a>
+          <a href="#contact" className="text-link">{t.common.exploreMore} <span>→</span></a>
         </div>
-
         <div className="services-grid">
-          {services.map((service) => (
-            <article className="service-card" key={service.number}>
-              <div className="service-card-top">
-                <span className="service-icon">{service.icon}</span>
-                <span className="service-number">{service.number}</span>
-              </div>
-
-              <h3>{service.title}</h3>
-              <p>{service.description}</p>
-
-              <a href="#contact" aria-label={`Ask about ${service.title}`}>
-                Learn More <span>→</span>
-              </a>
-            </article>
-          ))}
+          {services.map((service, index) => {
+            return (
+              <article className="service-card" key={service.slug}>
+                <div className="service-card-top">
+                  <span className="service-icon">{serviceIcons[service.slug] ?? "✦"}</span>
+                  <span className="service-number">{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <a href="#contact" aria-label={`${t.common.learnMore}: ${service.title}`}>
+                  {t.common.learnMore} <span>→</span>
+                </a>
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      {/* DESTINATIONS */}
       <section className="destinations-section" id="destinations">
         <div className="section-top">
           <div>
-            <span className="section-label">EXPLORE THE WORLD</span>
-            <h2>Where Could Your Education Take You?</h2>
-            <p>
-              Discover destinations and explore possible
-              international academic pathways.
-            </p>
+            <span className="section-label">{t.destinations.label}</span>
+            <h2>{t.destinations.title}</h2>
+            <p>{t.destinations.description}</p>
           </div>
         </div>
-
         <div className="destination-grid">
-          {destinations.map((destination) => (
-            <article
-              className="destination-card"
-              key={destination.code}
-            >
-              <span className="destination-code">
-                {destination.code}
-              </span>
+          {destinations.map((destination) => {
+            return <article className="destination-card" key={destination.slug}>
+              <span className="destination-code">{destination.code}</span>
               <div>
-                <span className="destination-label">
-                  STUDY DESTINATION
-                </span>
+                <span className="destination-label">{t.destinations.cardLabel}</span>
                 <h3>{destination.name}</h3>
                 <p>{destination.detail}</p>
               </div>
-              <a href="#contact" aria-label={`Enquire about ${destination.name}`}>
-                ↗
-              </a>
-            </article>
-          ))}
+              <a href="#contact" aria-label={`${t.common.contact}: ${destination.name}`}>↗</a>
+            </article>;
+          })}
         </div>
-
-        <p className="destination-note">
-          Destination listings are illustrative. University
-          partnerships, admissions and scholarship availability
-          will be verified before publication.
-        </p>
+        <p className="destination-note">{t.destinations.note}</p>
       </section>
 
-      {/* PROCESS */}
       <section className="process-section">
         <div className="process-heading">
-          <span className="section-label">HOW WE WORK</span>
-          <h2>Your Journey, Step by Step.</h2>
-          <p>
-            A clear process to help you explore your next
-            educational opportunity.
-          </p>
+          <span className="section-label">{t.process.label}</span>
+          <h2>{t.process.title}</h2>
+          <p>{t.process.description}</p>
         </div>
-
         <div className="process-grid">
-          {steps.map((step) => (
-            <article className="process-card" key={step.number}>
-              <span>{step.number}</span>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
+          {processSteps.map((step, index) => (
+            <article className="process-card" key={step}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <h3>{t.process.steps[step].title}</h3>
+              <p>{t.process.steps[step].description}</p>
             </article>
           ))}
         </div>
       </section>
 
-      {/* CALL TO ACTION */}
       <section className="cta-section" id="contact">
         <div className="cta-content">
-          <span className="section-label">TAKE THE FIRST STEP</span>
-          <h2>
-            Your Future Has
-            <span> No Borders.</span>
-          </h2>
-          <p>
-            Start exploring your educational opportunities
-            with ZK Educational Complex.
-          </p>
-          <a href="#services" className="cta-button">
-            Explore Our Services <span>↗</span>
-          </a>
+          <span className="section-label">{t.cta.label}</span>
+          <h2>{t.cta.title}<span> {t.cta.titleHighlight}</span></h2>
+          <p>{t.cta.description}</p>
+          {contact && <div className="contact-details">
+            {contact.phone && <a href={`tel:${contact.phone}`}>{contact.phone}</a>}
+            {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+            {contact.whatsapp && <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}>WhatsApp</a>}
+            {contact.address && <span>{contact.address}</span>}
+          </div>}
         </div>
+        <EnquiryForm locale={locale} copy={t.enquiry} />
         <div className="cta-decoration">ZK</div>
       </section>
 
-      {/* FOOTER */}
       <footer className="footer">
         <div className="footer-main">
           <div className="footer-brand">
             <a href="#" className="brand">
               <span className="brand-logo">ZK</span>
-              <span className="brand-copy">
-                <strong>ZK EDUCATIONAL COMPLEX</strong>
-                <small>EDUCATION · OPPORTUNITIES · FUTURE</small>
-              </span>
+              <span className="brand-copy"><strong>{t.brand.name}</strong><small>{t.brand.tagline}</small></span>
             </a>
-            <p>
-              Inspiring students to explore opportunities
-              and pursue their educational ambitions.
-            </p>
+            <p>{t.footer.description}</p>
           </div>
-
           <div className="footer-links">
-            <h4>Explore</h4>
-            <a href="#about">About Us</a>
-            <a href="#services">Our Services</a>
-            <a href="#destinations">Study Destinations</a>
-            <a href="#contact">Contact</a>
+            <h4>{t.footer.explore}</h4>
+            <a href="#about">{t.common.about}</a>
+            <a href="#services">{t.common.services}</a>
+            <a href="#destinations">{t.common.destinations}</a>
+            <a href="#contact">{t.common.contact}</a>
           </div>
-
           <div className="footer-links">
-            <h4>Student Resources</h4>
-            <a href="#services">Admissions Guidance</a>
-            <a href="#destinations">Universities</a>
-            <a href="#services">Scholarships</a>
-            <a href="#contact">Consultation</a>
+            <h4>{t.footer.studentResources}</h4>
+            <a href="#services">{t.footer.admissions}</a>
+            <a href="#destinations">{t.footer.universities}</a>
+            <a href="#services">{t.footer.scholarships}</a>
+            <a href="#contact">{t.footer.consultation}</a>
           </div>
-
           <div className="footer-links">
-            <h4>Contact</h4>
-            <p>Contact details will be published here.</p>
-            <a href="#contact">Send an Enquiry →</a>
+            <h4>{t.footer.contact}</h4>
+            <p>{t.footer.contactPlaceholder}</p>
+            <a href="#contact">{t.footer.sendEnquiry} →</a>
           </div>
         </div>
-
         <div className="footer-bottom">
-          <p>
-            © <Suspense fallback={null}><CurrentYear /></Suspense> ZK Educational Complex.
-            All rights reserved.
-          </p>
-          <span>Education · Opportunities · Future</span>
+          <p>© <Suspense fallback={null}><CurrentYear /></Suspense> {t.brand.name}. {t.footer.copyright}</p>
+          <span>{t.brand.tagline}</span>
         </div>
       </footer>
     </main>
   );
 }
+
 async function CurrentYear() {
   await io();
-
   return <>{new Date().getFullYear()}</>;
 }

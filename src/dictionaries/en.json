@@ -5,7 +5,10 @@
     "about": "About Us",
     "services": "Our Services",
     "destinations": "Study Destinations",
+    "studentPortal": "Student Portal",
     "contact": "Contact",
+    "language": "Language",
+    "menu": "Menu",
     "consultation": "Get Consultation",
     "learnMore": "Learn More",
     "exploreMore": "Explore More"
@@ -64,6 +67,12 @@
     "title": "Where Could Your Education Take You?",
     "description": "Discover destinations and explore possible international academic pathways.",
     "cardLabel": "STUDY DESTINATION",
+    "items": {
+      "turkey": { "name": "Turkey", "detail": "Explore universities and academic programs.", "code": "TR" },
+      "germany": { "name": "Germany", "detail": "Discover international study opportunities.", "code": "DE" },
+      "malaysia": { "name": "Malaysia", "detail": "Explore diverse educational pathways.", "code": "MY" },
+      "unitedKingdom": { "name": "United Kingdom", "detail": "Discover higher education opportunities.", "code": "UK" }
+    },
     "note": "Destination listings are illustrative. University partnerships, admissions and scholarship availability will be verified before publication."
   },
   "process": {
@@ -95,6 +104,17 @@
     "titleHighlight": "No Borders.",
     "description": "Start exploring your educational opportunities with ZK Educational Complex.",
     "action": "Explore Our Services"
+  },
+  "enquiry": {
+    "formTitle": "Send us an enquiry",
+    "name": "Full name",
+    "email": "Email address",
+    "phone": "Phone number (optional)",
+    "message": "How can we help?",
+    "submit": "Send enquiry",
+    "sending": "Sending…",
+    "success": "Thank you. Your enquiry has been received.",
+    "error": "We could not send your enquiry. Please try again."
   },
   "footer": {
     "description": "Inspiring students to explore opportunities and pursue their educational ambitions.",
