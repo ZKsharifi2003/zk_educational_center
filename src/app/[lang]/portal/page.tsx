@@ -50,7 +50,7 @@ async function StudentPortalContent({ params, searchParams }: Props) {
   const [documentsResult, eventsResult] = applicationIds.length
     ? await Promise.all([
       supabase.from("application_documents").select("id, application_id, storage_path, original_name, document_type, status, review_note, created_at").in("application_id", applicationIds).order("created_at", { ascending: false }),
-      supabase.from("application_events").select("id, application_id, event_type, detail, is_internal, created_at").in("application_id", applicationIds).order("created_at"),
+      supabase.from("application_events").select("id, application_id, event_type, detail, created_at").eq("is_internal", false).in("application_id", applicationIds).order("created_at"),
     ])
     : [{ data: [], error: null }, { data: [], error: null }];
   const documents = documentsResult.data ?? [];

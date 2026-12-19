@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect, notFound } from "next/navigation";
 
 import { signInAction } from "@/app/[lang]/admin/actions";
+import { PasswordVisibilityField } from "@/components/portal/password-visibility-field";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getStaffMember } from "@/lib/supabase/auth-server";
 
@@ -32,7 +33,7 @@ async function StaffLoginContent({ params, searchParams }: Props) {
         <form action={signInAction} className="admin-form">
           <input type="hidden" name="locale" value={locale} />
           <label className="admin-field"><span>Email</span><input name="email" type="email" autoComplete="username" required /></label>
-          <label className="admin-field"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
+          <PasswordVisibilityField id="staff-login-password" name="password" label="Password" autoComplete="current-password" />
           <button type="submit" className="admin-button">Sign in</button>
         </form>
       </section>

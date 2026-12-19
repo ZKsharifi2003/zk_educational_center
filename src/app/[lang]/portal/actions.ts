@@ -11,6 +11,21 @@ function getLocale(formData: FormData): Locale {
   return isLocale(locale) ? locale : "en";
 }
 
+function redactRegistrationDiagnostic(message: string, privateValues: string[]) {
+  let safeMessage = message;
+  for (const value of privateValues.filter(Boolean).sort((a, b) => b.length - a.length)) {
+    const escapedValue = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    safeMessage = safeMessage.replace(new RegExp(escapedValue, "gi"), "[redacted]");
+  }
+
+  return safeMessage
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted email]")
+    .replace(/\bhttps?:\/\/\S+/gi, "[redacted URL]")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/\b(?:sb_(?:secret|publishable)_[\w-]+|eyJ[\w.-]+)\b/gi, "[redacted token]")
+    .slice(0, 500);
+}
+
 async function requireStudent(locale: Locale) {
   if (!await getAuthenticatedUserId()) redirect(`/${locale}/portal/login`);
   return createSupabaseAuthServerClient();
@@ -46,7 +61,29 @@ export async function signUpStudentAction(formData: FormData) {
     },
   });
 
-  if (error) redirect(`/${locale}/portal/signup?error=signup`);
+  if (error) {
+    const diagnosticMessage = redactRegistrationDiagnostic(error.message, [
+      firstName,
+      lastName,
+      phone,
+      email,
+      password,
+      confirmPassword,
+    ]);
+    const diagnosticCode = typeof error.code === "string" && /^[a-z0-9_-]{1,80}$/i.test(error.code)
+      ? error.code
+      : null;
+    const diagnosticStatus = typeof error.status === "number" && Number.isInteger(error.status)
+      ? error.status
+      : null;
+
+    console.error("[student-registration] Supabase auth.signUp rejected", {
+      message: diagnosticMessage,
+      code: diagnosticCode,
+      status: diagnosticStatus,
+    });
+    redirect(`/${locale}/portal/signup?error=signup`);
+  }
   if (data.session) redirect(`/${locale}/portal`);
   redirect(`/${locale}/portal/login?notice=confirm`);
 }

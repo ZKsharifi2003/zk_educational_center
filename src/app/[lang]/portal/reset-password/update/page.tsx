@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
 import { updateStudentPasswordAction } from "@/app/[lang]/portal/actions";
+import { PasswordVisibilityField } from "@/components/portal/password-visibility-field";
 import { isLocale } from "@/lib/i18n/config";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-server";
 
@@ -24,7 +25,7 @@ async function UpdatePasswordContent({ params, searchParams }: Props) {
     {error && <p className="admin-alert" role="alert">Password update failed. Please try again.</p>}
     <form action={updateStudentPasswordAction} className="admin-form">
       <input type="hidden" name="locale" value={lang} />
-      <label className="admin-field"><span>New password</span><input name="password" type="password" autoComplete="new-password" minLength={12} required /></label>
+      <PasswordVisibilityField id="updated-password" name="password" label="New password" autoComplete="new-password" minLength={12} />
       <button className="admin-button">Update password</button>
     </form>
   </section></main>;

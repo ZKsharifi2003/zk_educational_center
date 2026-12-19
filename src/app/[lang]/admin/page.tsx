@@ -71,13 +71,15 @@ async function StaffDashboardContent({ params, searchParams }: Props) {
   if (!staff) redirect(`/${locale}/admin/login`);
 
   const supabase = await createSupabaseAuthServerClient();
-  const [dictionaryResult, servicesResult, destinationsResult, contactResult, enquiriesResult] = await Promise.all([
+  const [dictionaryResult, servicesResult, destinationsResult, contactResult] = await Promise.all([
     supabase.from("site_translations").select("locale, dictionary, is_published").order("locale"),
     supabase.from("services").select("slug, sort_order, translations, is_published").order("sort_order"),
     supabase.from("destinations").select("slug, country_code, sort_order, translations, is_published").order("sort_order"),
     supabase.from("contact_details").select("phone, email, whatsapp, address, is_published").eq("id", 1).maybeSingle(),
-    supabase.from("enquiries").select("id, name, email, phone, message, locale, status, created_at").order("created_at", { ascending: false }).limit(100),
   ]);
+  const enquiriesResult = staff.role === "admin"
+    ? await supabase.from("enquiries").select("id, name, email, phone, message, locale, status, created_at").order("created_at", { ascending: false }).limit(100)
+    : null;
 
   const dictionaries = Object.fromEntries((dictionaryResult.data ?? []).map((row) => [row.locale, row.dictionary])) as Partial<Record<Locale, Json>>;
   const publishedLocales = Object.fromEntries((dictionaryResult.data ?? []).map((row) => [row.locale, row.is_published])) as Partial<Record<Locale, boolean>>;
@@ -89,7 +91,10 @@ async function StaffDashboardContent({ params, searchParams }: Props) {
         <a className="admin-brand" href={`/${locale}`}><span className="brand-logo">ZK</span><span><strong>ZK Educational Complex</strong><small>Website content manager</small></span></a>
         <div className="admin-user-actions">
           <span>{staff.role === "admin" ? "Administrator" : "Content editor"}</span>
-          <a className="admin-outline-button" href={`/${locale}/admin/applications`}>Review applications</a>
+          {staff.role === "admin" && <>
+            <a className="admin-outline-button" href={`/${locale}/admin/applications`}>Review applications</a>
+            <a className="admin-outline-button" href={`/${locale}/admin/staff`}>Staff accounts</a>
+          </>}
           <form action={signOutAction}><input type="hidden" name="locale" value={locale} /><button className="admin-link-button">Sign out</button></form>
         </div>
       </header>
@@ -97,7 +102,8 @@ async function StaffDashboardContent({ params, searchParams }: Props) {
       <div className="admin-content">
         <div className="admin-title-row"><div><p className="admin-eyebrow">CONTENT MANAGEMENT</p><h1>Website content</h1><p>Changes publish to the public site when the record is marked as published.</p></div><a className="admin-outline-button" href={`/${locale}`} target="_blank">View website ↗</a></div>
         {saved && <p className="admin-success" role="status">Your changes have been saved.</p>}
-        {errorCode && <p className="admin-alert" role="alert">The change could not be saved. Check the fields and try again.</p>}
+        {errorCode && errorCode !== "forbidden" && <p className="admin-alert" role="alert">The change could not be saved. Check the fields and try again.</p>}
+        {errorCode === "forbidden" && <p className="admin-alert" role="alert">This staff account does not have administrator access.</p>}
 
         <section className="admin-section" id="translations">
           <div className="admin-section-heading"><div><h2>Website translations</h2><p>Edit visible text for each language, grouped by page section.</p></div></div>
@@ -165,17 +171,17 @@ async function StaffDashboardContent({ params, searchParams }: Props) {
           </form>
         </section>
 
-        <section className="admin-section" id="enquiries">
+        {staff.role === "admin" && <section className="admin-section" id="enquiries">
           <div className="admin-section-heading"><div><h2>Enquiries</h2><p>Latest 100 website enquiries. Contact the sender using the email or phone provided.</p></div></div>
-          {enquiriesResult.error && <p className="admin-alert">Could not load enquiries: {enquiriesResult.error.message}</p>}
-          {(enquiriesResult.data ?? []).length === 0 && <div className="admin-card"><p>No enquiries yet.</p></div>}
-          <div className="admin-record-list">{(enquiriesResult.data ?? []).map((enquiry) => <article className="admin-card admin-enquiry" key={enquiry.id}>
+          {enquiriesResult?.error && <p className="admin-alert">Could not load enquiries: {enquiriesResult.error.message}</p>}
+          {(enquiriesResult?.data ?? []).length === 0 && <div className="admin-card"><p>No enquiries yet.</p></div>}
+          <div className="admin-record-list">{(enquiriesResult?.data ?? []).map((enquiry) => <article className="admin-card admin-enquiry" key={enquiry.id}>
             <div className="admin-record-heading"><h3>{enquiry.name}</h3><span>{new Date(enquiry.created_at).toLocaleString()}</span></div>
             <p><a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>{enquiry.phone && <> · <a href={`tel:${enquiry.phone}`}>{enquiry.phone}</a></>}</p>
             <details><summary>Read enquiry</summary><p className="admin-enquiry-message">{enquiry.message}</p></details>
             <form action={updateEnquiryAction} className="admin-enquiry-status"><input type="hidden" name="id" value={enquiry.id} /><input type="hidden" name="locale" value={locale} /><label className="admin-field"><span>Status</span><select name="status" defaultValue={enquiry.status}><option value="new">New</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select></label><button className="admin-button" type="submit">Update status</button></form>
           </article>)}</div>
-        </section>
+        </section>}
       </div>
     </main>
   );

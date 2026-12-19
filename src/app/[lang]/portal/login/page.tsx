@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
 import { signInStudentAction } from "@/app/[lang]/portal/actions";
+import { PasswordVisibilityField } from "@/components/portal/password-visibility-field";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-server";
 
@@ -31,7 +32,7 @@ async function StudentLoginContent({ params, searchParams }: Props) {
       <form action={signInStudentAction} className="admin-form">
         <input type="hidden" name="locale" value={locale} />
         <label className="admin-field"><span>Email</span><input name="email" type="email" autoComplete="username" required /></label>
-        <label className="admin-field"><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
+        <PasswordVisibilityField id="student-login-password" name="password" label="Password" autoComplete="current-password" />
         <button type="submit" className="admin-button">Sign in</button>
       </form>
       <p className="portal-switch"><a href={`/${locale}/portal/reset-password`}>Forgot your password?</a></p>

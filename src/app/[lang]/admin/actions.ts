@@ -12,7 +12,15 @@ function localeFrom(formData: FormData): Locale {
 }
 
 async function requireStaff(locale: Locale) {
-  if (!await getStaffMember()) redirect(`/${locale}/admin/login`);
+  const staff = await getStaffMember();
+  if (!staff) redirect(`/${locale}/admin/login`);
+  return createSupabaseAuthServerClient();
+}
+
+async function requireAdmin(locale: Locale) {
+  const staff = await getStaffMember();
+  if (!staff) redirect(`/${locale}/admin/login`);
+  if (staff.role !== "admin") redirect(`/${locale}/admin?error=forbidden`);
   return createSupabaseAuthServerClient();
 }
 
@@ -144,7 +152,7 @@ export async function saveContactAction(formData: FormData) {
 
 export async function updateEnquiryAction(formData: FormData) {
   const locale = localeFrom(formData);
-  const supabase = await requireStaff(locale);
+  const supabase = await requireAdmin(locale);
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
   if (!id || !["new", "in_progress", "closed"].includes(status)) redirect(`/${locale}/admin?error=enquiry`);
@@ -156,7 +164,7 @@ export async function updateEnquiryAction(formData: FormData) {
 
 export async function reviewApplicationAction(formData: FormData) {
   const locale = localeFrom(formData);
-  const supabase = await requireStaff(locale);
+  const supabase = await requireAdmin(locale);
   const applicationId = String(formData.get("application_id") ?? "");
   const status = String(formData.get("status") ?? "");
   const note = String(formData.get("note") ?? "").trim();
@@ -186,7 +194,7 @@ export async function reviewApplicationAction(formData: FormData) {
 
 export async function reviewDocumentAction(formData: FormData) {
   const locale = localeFrom(formData);
-  const supabase = await requireStaff(locale);
+  const supabase = await requireAdmin(locale);
   const documentId = String(formData.get("document_id") ?? "");
   const status = String(formData.get("status") ?? "");
   const reviewNote = String(formData.get("review_note") ?? "").trim();
@@ -216,4 +224,53 @@ export async function reviewDocumentAction(formData: FormData) {
   revalidatePath(`/${locale}/portal`);
   revalidatePath(`/${locale}/admin/applications`);
   redirect(`/${locale}/admin/applications?saved=document`);
+}
+
+export async function saveStaffRoleAction(formData: FormData) {
+  const locale = localeFrom(formData);
+  const supabase = await requireAdmin(locale);
+  const account = String(formData.get("account") ?? "").trim();
+  const role = String(formData.get("role") ?? "");
+  const isUserId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(account);
+  const email = account.toLowerCase();
+  if ((!isUserId && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) || !["editor", "admin"].includes(role)) {
+    redirect(`/${locale}/admin/staff?error=invalid`);
+  }
+
+  let userId = account;
+  if (!isUserId) {
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("user_id")
+      .eq("email", email)
+      .maybeSingle();
+    if (profileError || !profile) redirect(`/${locale}/admin/staff?error=account`);
+    userId = profile.user_id;
+  }
+  const actor = await getStaffMember();
+  if (actor?.user_id === userId) redirect(`/${locale}/admin/staff?error=self`);
+
+  const { error } = await supabase.from("staff_members").upsert({
+    user_id: userId,
+    role: role as "editor" | "admin",
+  });
+  if (error) redirect(`/${locale}/admin/staff?error=save`);
+  revalidatePath(`/${locale}/admin/staff`);
+  redirect(`/${locale}/admin/staff?saved=role`);
+}
+
+export async function removeStaffRoleAction(formData: FormData) {
+  const locale = localeFrom(formData);
+  const supabase = await requireAdmin(locale);
+  const userId = String(formData.get("user_id") ?? "");
+  const staff = await getStaffMember();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+    redirect(`/${locale}/admin/staff?error=invalid`);
+  }
+  if (staff?.user_id === userId) redirect(`/${locale}/admin/staff?error=self`);
+
+  const { error } = await supabase.from("staff_members").delete().eq("user_id", userId);
+  if (error) redirect(`/${locale}/admin/staff?error=save`);
+  revalidatePath(`/${locale}/admin/staff`);
+  redirect(`/${locale}/admin/staff?saved=remove`);
 }

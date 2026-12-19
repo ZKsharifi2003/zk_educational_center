@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
 import { signUpStudentAction } from "@/app/[lang]/portal/actions";
+import { PasswordVisibilityField } from "@/components/portal/password-visibility-field";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-server";
 
@@ -33,8 +34,8 @@ async function StudentSignUpContent({ params, searchParams }: Props) {
         <label className="admin-field"><span>Last name</span><input name="last_name" autoComplete="family-name" required maxLength={100} /></label>
         <label className="admin-field"><span>Phone (optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
         <label className="admin-field"><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-        <label className="admin-field"><span>Password (at least 12 characters)</span><input name="password" type="password" autoComplete="new-password" required minLength={12} /></label>
-        <label className="admin-field"><span>Confirm password</span><input name="confirm_password" type="password" autoComplete="new-password" required minLength={12} /></label>
+        <PasswordVisibilityField id="signup-password" name="password" label="Password (at least 12 characters)" autoComplete="new-password" minLength={12} />
+        <PasswordVisibilityField id="signup-confirm-password" name="confirm_password" label="Confirm password" autoComplete="new-password" minLength={12} />
         <button type="submit" className="admin-button">Create account</button>
       </form>
       <p className="portal-switch">Already registered? <a href={`/${locale}/portal/login`}>Sign in</a></p>

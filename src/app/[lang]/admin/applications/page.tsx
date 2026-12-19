@@ -21,6 +21,7 @@ async function StaffApplicationsContent({ params, searchParams }: Props) {
   const locale: Locale = lang;
   const staff = await getStaffMember();
   if (!staff) redirect(`/${locale}/admin/login`);
+  if (staff.role !== "admin") redirect(`/${locale}/admin?error=forbidden`);
 
   const supabase = await createSupabaseAuthServerClient();
   const { data: applications, error: applicationsError } = await supabase
