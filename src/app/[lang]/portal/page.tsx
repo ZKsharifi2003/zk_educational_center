@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
 import { DocumentUpload } from "@/components/portal/document-upload";
+import { WithdrawApplicationForm } from "@/components/portal/withdraw-application-form";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { createSupabaseAuthServerClient, getAuthenticatedUserId } from "@/lib/supabase/auth-server";
 import type { Json } from "@/types/database";
@@ -10,10 +11,33 @@ import {
   createStudentApplicationAction,
   signOutStudentAction,
   updateStudentProfileAction,
-  withdrawApplicationAction,
 } from "./actions";
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ saved?: string; error?: string }> };
+
+const withdrawalMessages: Record<Locale, { confirmation: string; button: string; pending: string; success: string; error: string }> = {
+  en: {
+    confirmation: "Are you sure you want to withdraw this application? This action may not be reversible.",
+    button: "Withdraw application",
+    pending: "Withdrawing…",
+    success: "Your application has been withdrawn.",
+    error: "We could not withdraw that application. It may no longer be eligible for withdrawal.",
+  },
+  fa: {
+    confirmation: "آیا مطمئن هستید که می‌خواهید این درخواست را لغو کنید؟ این کار ممکن است برگشت‌پذیر نباشد.",
+    button: "لغو درخواست",
+    pending: "در حال لغو…",
+    success: "درخواست شما لغو شد.",
+    error: "لغو این درخواست ممکن نشد. شاید دیگر شرایط لغو را نداشته باشد.",
+  },
+  ps: {
+    confirmation: "ایا ډاډه یاست چې دا غوښتنلیک لغوه کول غواړئ؟ دا کار ښايي بېرته ونه ګرځول شي.",
+    button: "غوښتنلیک لغوه کړئ",
+    pending: "د لغوه کولو په حال کې…",
+    success: "ستاسو غوښتنلیک لغوه شو.",
+    error: "دا غوښتنلیک لغوه نه شو. کېدای شي نور د لغوه کولو شرایط پوره نه کړي.",
+  },
+};
 
 function localizedText(translations: Json, locale: Locale, key: string) {
   if (!translations || Array.isArray(translations) || typeof translations !== "object") return "";
@@ -79,8 +103,8 @@ async function StudentPortalContent({ params, searchParams }: Props) {
 
     <div className="admin-content">
       <div className="admin-title-row"><div><p className="admin-eyebrow">STUDENT PORTAL</p><h1>Welcome{profile?.first_name ? `, ${profile.first_name}` : ""}</h1><p>Manage your profile, applications, and supporting documents in one place.</p></div><a className="admin-outline-button" href={`/${locale}`}>View website ↗</a></div>
-      {saved && <p className="admin-success" role="status">Your changes have been saved.</p>}
-      {error && <p className="admin-alert" role="alert">We could not save that change. Review the fields and try again.</p>}
+      {saved && <p className="admin-success" role="status">{saved === "withdrawn" ? withdrawalMessages[locale].success : "Your changes have been saved."}</p>}
+      {error && <p className="admin-alert" role="alert">{error === "withdraw" ? withdrawalMessages[locale].error : "We could not save that change. Review the fields and try again."}</p>}
       {profileResult.error && <p className="admin-alert" role="alert">Profile data is unavailable. Confirm that the student portal migration has been applied.</p>}
       {applicationsResult.error && <p className="admin-alert" role="alert">Application data is unavailable. Confirm that the student portal migration has been applied.</p>}
 
@@ -141,7 +165,7 @@ async function StudentPortalContent({ params, searchParams }: Props) {
 
               {applicationEvents.length > 0 && <details className="portal-subsection"><summary>Application updates ({applicationEvents.length})</summary><ul className="portal-timeline">{applicationEvents.map((event) => <li key={event.id}><time>{new Date(event.created_at).toLocaleString()}</time><p>{event.detail}</p></li>)}</ul></details>}
 
-              {application.status === "submitted" && <form action={withdrawApplicationAction} className="portal-withdraw-form"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="application_id" value={application.id} /><button className="admin-link-button" type="submit">Withdraw application</button></form>}
+              {application.status === "submitted" && <WithdrawApplicationForm locale={locale} applicationId={application.id} messages={withdrawalMessages[locale]} />}
             </article>;
           })}
         </div>

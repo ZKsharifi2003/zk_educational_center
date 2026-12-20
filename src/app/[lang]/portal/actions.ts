@@ -123,7 +123,10 @@ export async function requestPasswordResetAction(formData: FormData) {
 export async function updateStudentPasswordAction(formData: FormData) {
   const locale = getLocale(formData);
   const password = String(formData.get("password") ?? "");
-  if (password.length < 12) redirect(`/${locale}/portal/reset-password/update?error=password`);
+  const confirmPassword = String(formData.get("confirm_password") ?? "");
+  if (password.length < 12 || password !== confirmPassword) {
+    redirect(`/${locale}/portal/reset-password/update?error=password`);
+  }
   const supabase = await requireStudent(locale);
   const { error } = await supabase.auth.updateUser({ password });
   if (error) redirect(`/${locale}/portal/reset-password/update?error=password`);
@@ -190,10 +193,19 @@ export async function createStudentApplicationAction(formData: FormData) {
 
 export async function withdrawApplicationAction(formData: FormData) {
   const locale = getLocale(formData);
-  const supabase = await requireStudent(locale);
+  const studentId = await getAuthenticatedUserId();
+  if (!studentId) redirect(`/${locale}/portal/login`);
+  const supabase = await createSupabaseAuthServerClient();
   const id = String(formData.get("application_id") ?? "");
-  const { error } = await supabase.from("student_applications").update({ status: "withdrawn" }).eq("id", id);
-  if (error) redirect(`/${locale}/portal?error=withdraw#applications`);
+  const { data, error } = await supabase
+    .from("student_applications")
+    .update({ status: "withdrawn" })
+    .eq("id", id)
+    .eq("student_id", studentId)
+    .eq("status", "submitted")
+    .select("id")
+    .maybeSingle();
+  if (error || !data) redirect(`/${locale}/portal?error=withdraw#applications`);
   revalidatePath(`/${locale}/portal`);
   redirect(`/${locale}/portal?saved=withdrawn#applications`);
 }

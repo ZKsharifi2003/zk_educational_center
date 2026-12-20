@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 
 import { EnquiryForm } from "@/components/sections/enquiry-form";
 import { getContactDetails, getDestinations, getDictionary, getServices } from "@/lib/i18n/dictionaries";
-import { isLocale, localeNames, locales } from "@/lib/i18n/config";
+import { isLocale, localeNames, locales, type Locale } from "@/lib/i18n/config";
 
 const serviceIcons: Record<string, string> = {
   "study-abroad": "✈",
@@ -19,7 +19,11 @@ const processSteps = ["shareGoals", "explore", "prepare", "progress"] as const;
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const locale = lang;
+
+  return <Suspense fallback={null}><HomeContent locale={lang} /></Suspense>;
+}
+
+async function HomeContent({ locale }: { locale: Locale }) {
   const t = await getDictionary(locale);
   const [services, destinations, contact] = await Promise.all([
     getServices(locale, t),

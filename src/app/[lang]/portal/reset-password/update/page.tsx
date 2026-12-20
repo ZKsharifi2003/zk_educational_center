@@ -26,6 +26,7 @@ async function UpdatePasswordContent({ params, searchParams }: Props) {
     <form action={updateStudentPasswordAction} className="admin-form">
       <input type="hidden" name="locale" value={lang} />
       <PasswordVisibilityField id="updated-password" name="password" label="New password" autoComplete="new-password" minLength={12} />
+      <PasswordVisibilityField id="confirm-updated-password" name="confirm_password" label="Confirm new password" autoComplete="new-password" minLength={12} />
       <button className="admin-button">Update password</button>
     </form>
   </section></main>;

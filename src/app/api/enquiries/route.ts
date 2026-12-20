@@ -3,20 +3,68 @@ import { NextResponse } from "next/server";
 import { isLocale } from "@/lib/i18n/config";
 import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
+const maxRequestBodyBytes = 10 * 1024;
+
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
 export async function POST(request: Request) {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json({ error: "Enquiries are not configured." }, { status: 503 });
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    const declaredLength = Number(contentLength);
+    if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    }
+    if (declaredLength > maxRequestBodyBytes) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+    }
   }
 
   let body: Record<string, unknown>;
   try {
-    body = await request.json();
+    const reader = request.body?.getReader();
+    if (!reader) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxRequestBodyBytes) {
+          try {
+            await reader.cancel();
+          } catch {
+            // The request is already rejected; cancellation is best effort.
+          }
+          return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+
+    const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ error: "Enquiries are not configured." }, { status: 503 });
   }
 
   // Silently accept bot submissions that fill the visually hidden field.
